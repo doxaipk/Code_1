@@ -27,5 +27,5 @@ React 18 + Vite SPA: an engineering calculator. It computes **locally** by impor
 - calc-core throws (`CalcError`) on bad input — catch and show the message in a `role="alert"`.
 - Tests mock the engine with `vi.mock("@code1/calc-core", ...)` fakes so they don't depend on it.
   Keep accessible names stable since tests query by them: `Expression`, `Result`, `DEG`/`RAD`, `Format`,
-  `Precision`, keypad labels (`=`, `C`, `⌫`, `×`, ...), `History`, `Category`, `Value`, `From`, `To`,
+  `Precision`, keypad labels (`=`, `C`, `⌫`, `×`, `Factorial`, ...), `History`, `Category`, `Value`, `From`, `To`,
   `Swap units`, `Conversion result`, `Formula`, `<label> (<unit>)`, `Solve`, `Outputs`.
