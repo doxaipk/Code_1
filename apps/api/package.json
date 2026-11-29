@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@code1/calc-core": "workspace:*",
     "@code1/shared": "workspace:*",
     "fastify": "^5.2.0"
   },

@@ -1,48 +1,56 @@
 # Code_1
 
-pnpm + TypeScript monorepo for a small Todo app: a Fastify API, a React web client, and a shared
-package that defines the API contract.
+pnpm + TypeScript monorepo for an **engineering calculator**: expression evaluation with units,
+unit conversion, and a library of engineering formulas. One pure math engine (`calc-core`) is
+shared by a Fastify API and a React web UI that computes in the browser.
 
 ## Layout
 
-- `packages/shared` (`@code1/shared`): zod schemas + inferred types for `Todo`, `CreateTodo`,
-  `UpdateTodo`. Single source of truth for the API contract. Built to `dist/`.
-- `apps/api` (`@code1/api`): Fastify v5, in-memory store, routes under `/api/todos`, port 3001.
-  Tests use vitest + `app.inject`.
-- `apps/web` (`@code1/web`): React 18 + Vite, port 5173, proxies `/api` to the API.
-  Tests use vitest + Testing Library.
+- `packages/shared` (`@code1/shared`): zod schemas + types for the contract (`EvaluateRequest`,
+  `ConvertRequest`, `FormulaSolveRequest`, `FormulaDef`, `FormulaField`, `EvaluateResult`,
+  `UnitCategory`, `FormatOptions`, `AngleMode`, `NumberFormat`). Built to `dist/`.
+- `packages/calc-core` (`@code1/calc-core`): pure TS engine on mathjs, no I/O.
+  `evaluate.ts` (expressions, units, deg/rad), `units.ts` (`convert`, `unitCategories`),
+  `format.ts` (auto/fixed/sci/eng/hex/bin/oct), `formulas/index.ts` (registry: `formulas`,
+  `getFormula`, `solveFormula`), `errors.ts` (`CalcError`). Vitest tests in `src/**/*.test.ts`.
+- `apps/api` (`@code1/api`): Fastify, port 3001. `GET /api/health`, `POST /api/evaluate`,
+  `POST /api/convert`, `GET /api/units`, `GET /api/formulas`, `POST /api/formulas/:id/solve`.
+- `apps/web` (`@code1/web`): React + Vite, port 5173. Tabs Calculator / Units / Formulas;
+  imports `calc-core` directly (no API round-trip needed).
 - `tsconfig.base.json`: shared compiler options; every package's `tsconfig.json` extends it.
 
-Each package may have its own `CLAUDE.md` with package-specific notes.
+Build order: `shared` → `calc-core` → `api`/`web` (`pnpm -r build` handles it). Packages may
+have their own `CLAUDE.md` with local notes.
 
 ## Commands (run from the repo root)
 
-- `pnpm install`: install all workspace deps
-- `pnpm dev`: run api + web in parallel
-- `pnpm build`: `pnpm -r build` (topological; builds `shared` first)
-- `pnpm test`: run every package's tests
-- `pnpm typecheck`: typecheck every package
-- `pnpm --filter @code1/api test`: scope any script to one package
+- `pnpm install` / `pnpm dev` (api + web in parallel)
+- `pnpm build` (topological), `pnpm typecheck`, `pnpm test`
+- `pnpm --filter @code1/calc-core test`: scope any script to one package
 
-`@code1/shared` must be built before dependents typecheck or test. If you see missing
-`@code1/shared` types, run `pnpm build` (or `pnpm --filter @code1/shared build`).
+If dependents show missing `@code1/shared` or `@code1/calc-core` types, run `pnpm build`.
 
 ## Conventions
 
-- Shared types first: never redefine Todo shapes in an app. Import schemas/types from
-  `@code1/shared`.
-- To change the contract: edit `packages/shared` first, rebuild it, then update `apps/api`
-  (validation + handlers + tests) and `apps/web` (client + UI + tests) in the same change.
-- Every API route needs tests (vitest + `app.inject`), covering success and validation errors.
-- Internal deps use `workspace:*`. Package names are `@code1/<name>`.
-- ESM everywhere (`"type": "module"`), strict TypeScript.
-- Before finishing any task: `pnpm build && pnpm test` must pass (`pnpm typecheck` too for
-  type-only changes).
+- **Contracts live in `shared`.** Request/response shapes are defined once there; never
+  redefine them in calc-core, api or web.
+- **All math lives in `calc-core`.** Never compute, convert units or format numbers in
+  `apps/api` or `apps/web`; call calc-core.
+- **calc-core stays pure**: no I/O, no Node/browser APIs, no globals; deterministic functions.
+- **User errors throw `CalcError`** (bad expression, unknown unit, missing/invalid input). The
+  API maps `CalcError` to 400 `{ error }`; anything else is a bug (500).
+- **Every formula/feature has a test** with expected values hand-checked, the arithmetic shown
+  in a comment (e.g. `// V = 2 A * 5 ohm = 10 V`). Compare floats with `toBeCloseTo`.
+- API routes are tested with vitest + `app.inject` (success + validation/CalcError paths).
+- Internal deps use `workspace:*`; names are `@code1/<name>`; ESM and strict TS everywhere.
+- Before finishing any task: `pnpm build && pnpm typecheck && pnpm test` must pass.
 
 ## Claude Code config (`.claude/`)
 
 - `settings.json`: shared permissions (pnpm/git read commands allowed; `.env*` reads denied).
   Personal overrides go in `.claude/settings.local.json` (not committed).
-- `agents/`: subagents `api-dev` (apps/api), `web-dev` (apps/web), `reviewer` (read-only review).
+- `agents/`: `calc-core` (math/units/formulas engine), `api-dev` (apps/api HTTP layer),
+  `web-dev` (apps/web UI), `reviewer` (read-only review).
+- `skills/add-formula/`: steps for adding an engineering formula end to end.
 - `skills/new-package/`: steps for adding a workspace package.
 - `commands/test-all.md`: `/test-all` builds, tests, and summarizes failures.

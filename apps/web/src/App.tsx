@@ -1,104 +1,64 @@
-import { useEffect, useState, type FormEvent } from "react";
-import type { Todo } from "@code1/shared";
-import { api } from "./api";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { Calculator } from "./Calculator";
+import { Units } from "./Units";
+import { Formulas } from "./Formulas";
+
+const TABS = [
+  { id: "calculator", label: "Calculator", Panel: Calculator },
+  { id: "units", label: "Units", Panel: Units },
+  { id: "formulas", label: "Formulas", Panel: Formulas },
+] as const;
 
 export function App() {
-  const [todos, setTodos] = useState<Todo[]>([]);
-  const [title, setTitle] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [active, setActive] = useState(0);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const fail = (e: unknown) => setError(e instanceof Error ? e.message : String(e));
-
-  useEffect(() => {
-    api
-      .list()
-      .then(setTodos)
-      .catch(fail)
-      .finally(() => setLoading(false));
-  }, []);
-
-  async function handleAdd(e: FormEvent) {
+  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    let next = active;
+    if (e.key === "ArrowRight") next = (active + 1) % TABS.length;
+    else if (e.key === "ArrowLeft") next = (active - 1 + TABS.length) % TABS.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = TABS.length - 1;
+    else return;
     e.preventDefault();
-    const trimmed = title.trim();
-    if (!trimmed) return;
-    try {
-      const todo = await api.create({ title: trimmed });
-      setTodos((prev) => [...prev, todo]);
-      setTitle("");
-      setError(null);
-    } catch (err) {
-      fail(err);
-    }
-  }
-
-  async function handleToggle(todo: Todo) {
-    try {
-      const updated = await api.update(todo.id, { done: !todo.done });
-      setTodos((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
-      setError(null);
-    } catch (err) {
-      fail(err);
-    }
-  }
-
-  async function handleDelete(todo: Todo) {
-    try {
-      await api.remove(todo.id);
-      setTodos((prev) => prev.filter((t) => t.id !== todo.id));
-      setError(null);
-    } catch (err) {
-      fail(err);
-    }
+    setActive(next);
+    tabRefs.current[next]?.focus();
   }
 
   return (
     <main className="app">
-      <h1>Todos</h1>
-      <form className="add" onSubmit={handleAdd}>
-        <input
-          aria-label="New todo"
-          placeholder="What needs doing?"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-        />
-        <button type="submit" disabled={!title.trim()}>
-          Add
-        </button>
-      </form>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-      {loading ? (
-        <p className="muted">Loading…</p>
-      ) : todos.length === 0 ? (
-        <p className="muted">Nothing to do yet.</p>
-      ) : (
-        <ul className="list">
-          {todos.map((todo) => (
-            <li key={todo.id} className={todo.done ? "done" : undefined}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={todo.done}
-                  onChange={() => handleToggle(todo)}
-                />
-                <span>{todo.title}</span>
-              </label>
-              <button
-                type="button"
-                className="delete"
-                aria-label={`Delete ${todo.title}`}
-                onClick={() => handleDelete(todo)}
-              >
-                ×
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+      <h1>Engineering Calculator</h1>
+      <div role="tablist" aria-label="Mode" className="tabs" onKeyDown={onKeyDown}>
+        {TABS.map((t, i) => (
+          <button
+            key={t.id}
+            ref={(el) => {
+              tabRefs.current[i] = el;
+            }}
+            type="button"
+            role="tab"
+            id={`tab-${t.id}`}
+            aria-selected={i === active}
+            aria-controls={`panel-${t.id}`}
+            tabIndex={i === active ? 0 : -1}
+            onClick={() => setActive(i)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      {TABS.map((t, i) => (
+        <section
+          key={t.id}
+          role="tabpanel"
+          id={`panel-${t.id}`}
+          aria-labelledby={`tab-${t.id}`}
+          hidden={i !== active}
+          className="panel"
+        >
+          <t.Panel />
+        </section>
+      ))}
     </main>
   );
 }

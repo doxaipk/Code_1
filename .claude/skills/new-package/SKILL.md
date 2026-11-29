@@ -6,7 +6,9 @@ description: Add a new workspace package (library under packages/ or app under a
 # Add a new workspace package
 
 Libraries go in `packages/<name>`, runnable apps in `apps/<name>`. Both globs are already in
-`pnpm-workspace.yaml`. Use `packages/shared` as the reference implementation.
+`pnpm-workspace.yaml`. Use `packages/shared` (types only) or `packages/calc-core` (library
+with deps and vitest tests) as the reference implementation. Keep math in calc-core rather
+than starting a new math package unless asked.
 
 ## Steps
 
