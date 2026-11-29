@@ -113,6 +113,13 @@ describe("Calculator", () => {
     expect(items.map((b) => b.textContent)).toEqual(["ans*2 = 6", "1+2 = 3"]);
   });
 
+  it("inserts ! from the factorial key", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "5" }));
+    fireEvent.click(screen.getByRole("button", { name: "Factorial" }));
+    expect(screen.getByRole("textbox", { name: "Expression" })).toHaveValue("5!");
+  });
+
   it("shows an alert on evaluation errors", () => {
     render(<App />);
     const input = screen.getByRole("textbox", { name: "Expression" });

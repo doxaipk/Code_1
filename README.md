@@ -8,7 +8,7 @@ and `.claude/`), so every session and teammate gets the same agents, skills and 
 ## Features
 
 - **Calculator**: expressions with units (`5 kN / 20 mm^2 to MPa`), trig in degrees or
-  radians, variables such as `ans`.
+  radians, factorial (`5!` or `factorial(5)`), variables such as `ans`.
 - **Number formats**: auto, fixed, scientific, engineering (SI prefixes, e.g. `4.7 k`), hex,
   binary, octal, with configurable precision.
 - **Unit conversion**: by category (length, pressure, energy, ...).

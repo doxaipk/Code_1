@@ -173,7 +173,7 @@ input:focus-visible, select:focus-visible, button:focus-visible {
 .key.op { background: var(--op); font-weight: 600; }
 .key.ctl { background: var(--surface-2); color: var(--danger); font-weight: 600; }
 .key.eq {
-  grid-column: span 3;
+  grid-column: span 2;
   background: var(--accent);
   border-color: var(--accent);
   color: var(--accent-text);

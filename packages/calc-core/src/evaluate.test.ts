@@ -25,6 +25,27 @@ describe("evaluate: arithmetic", () => {
   });
 });
 
+describe("evaluate: factorial", () => {
+  it("postfix ! and factorial()", () => {
+    // 5! = 5*4*3*2*1 = 120; 0! = 1; 10! = 3628800
+    expect(evaluate({ expr: "5!" }).value).toBe(120);
+    expect(evaluate({ expr: "factorial(5)" }).value).toBe(120);
+    expect(evaluate({ expr: "0!" }).value).toBe(1);
+    expect(evaluate({ expr: "10!" }).display).toBe("3628800");
+    // binds tighter than ^ and *: 2 * 3! = 2 * 6 = 12
+    expect(evaluate({ expr: "2 * 3!" }).value).toBe(12);
+  });
+
+  it("non-integers use the gamma function", () => {
+    // 0.5! = gamma(1.5) = sqrt(pi)/2 ≈ 0.886227
+    expect(evaluate({ expr: "0.5!" }).value).toBeCloseTo(Math.sqrt(Math.PI) / 2, 10);
+  });
+
+  it("negative input throws CalcError", () => {
+    expect(() => evaluate({ expr: "(-1)!" })).toThrow(CalcError);
+  });
+});
+
 describe("evaluate: angles", () => {
   it("rad by default", () => {
     expect(evaluate({ expr: "sin(pi / 2)" }).value).toBe(1);

@@ -46,6 +46,7 @@ const KEYS: Key[] = [
   { label: "+", insert: "+", kind: "op" },
   { label: "0", insert: "0" },
   { label: ".", insert: "." },
+  { label: "n!", insert: "!", name: "Factorial", kind: "op" },
   { label: "=", action: "evaluate", kind: "eq" },
 ];
 
