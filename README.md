@@ -46,6 +46,13 @@ pnpm typecheck
 
 Run a single package with a filter, e.g. `pnpm --filter @code1/calc-core test`.
 
+## Live web app
+
+The web app is deployed to GitHub Pages at **https://doxaipk.github.io/Code_1/** by
+`.github/workflows/pages.yml` on every push to `main` (it can also be run by hand from the Actions
+tab). The build sets `BASE_PATH=/Code_1/` so assets load from the repo sub-path. One-time setup:
+**Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
 ## API
 
 User errors (bad expression, unknown unit, invalid input) return `400 { "error": "..." }`.
